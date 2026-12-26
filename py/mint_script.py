@@ -7,7 +7,7 @@ from enum import IntEnum
 import requests
 from dotenv import load_dotenv, find_dotenv
 from eth_account import Account
-from eth_utils import to_hex, to_bytes
+from eth_utils import to_hex
 from web3 import Web3
 
 env_path = find_dotenv()
@@ -126,10 +126,24 @@ def approve(w3, collateral_address: str, private_key: str, amount: int):
     )
 
     signed_tx = w3.eth.account.sign_transaction(tx, private_key)
-    tx_hash = w3.eth.send_raw_transaction(signed_tx.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed_tx.raw_transaction)
     # wait for the transaction to be mined
     w3.eth.wait_for_transaction_receipt(tx_hash)
-    return tx_hash.hex()
+    return to_hex(tx_hash)
+
+def sign_order_hash(account, order_hash: bytes) -> Signature:
+    """
+    Signs the EIP-712 order hash returned by the minting contract's hashOrder.
+
+    Args:
+        account (LocalAccount): The account that signs the order.
+        order_hash (bytes): The 32-byte order hash.
+
+    Returns:
+        Signature: The 65-byte r || s || v signature, with r and s left-padded to 32 bytes.
+    """
+    signed = account.unsafe_sign_hash(order_hash)
+    return Signature(SignatureType.EIP712, bytes(signed.signature))
 
 if __name__ == "__main__":
     w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -217,15 +231,10 @@ if __name__ == "__main__":
     )
 
     order_hash = MINTING_CONTRACT.functions.hashOrder(order_tuple).call()
-    # Convert the hash to SignableMessage format
-    # pylint: disable=no-member
-    order_signed = acc.signHash(order_hash)
-    order_rsv = (
-        to_bytes(order_signed.r) + to_bytes(order_signed.s) + to_bytes(order_signed.v)
-    )
+    # hashOrder already returns the final EIP-712 digest, so sign it as is
+    signature = sign_order_hash(acc, order_hash)
     print("tuple", order_tuple)
-    print("rsv", order_rsv)
-    signature = Signature(SignatureType.EIP712, order_rsv)
+    print("rsv", signature.signature_bytes)
 
     signature_hex = to_hex(signature.signature_bytes)
     print("hex", signature_hex)
