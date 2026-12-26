@@ -4,6 +4,8 @@ Example scripts interacting with Ethena Minting API
 
 # Quick start for minting
 
+Run all commands from the repository root.
+
 ## Prepare .env file
 
 ```
@@ -29,6 +31,12 @@ $ source myenv/bin/activate
 ## Run mint
 
 ```
-$ This will run the mint.
-$ ./py/mint_script.py
+# This will run the mint.
+(myenv) $ python py/mint_script.py
+```
+
+## Run tests
+
+```
+(myenv) $ python -m unittest discover -s py
 ```
