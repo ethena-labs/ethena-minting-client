@@ -19,11 +19,11 @@ Tested under Python 3.11.
 # Create self-contained Python environment:
 $ python -m venv myenv
 # Activate the environment:
-$ source venv/bin/activate
+$ source myenv/bin/activate
 # Check version = 3.11
-(venv) $ python3 --version
+(myenv) $ python3 --version
 # Install requirements
-(venv) $ pip install -r requirements.txt
+(myenv) $ pip install -r requirements.txt
 ```
 
 ## Run mint
